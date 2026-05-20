@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ChedaDeepu Pavan — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --neon:#00f5d4;
+    --neon2:#7b2ff7;
+    --neon3:#ff6b35;
+    --bg:#050a14;
+    --bg2:#090f1e;
+    --card:#0d1528;
+    --card2:#111c35;
+    --text:#e8f4fd;
+    --muted:#6a85a0;
+    --border:rgba(0,245,212,0.15);
+  }
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Space Grotesk',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+  }
+  #canvas3d{
+    position:fixed;top:0;left:0;
+    width:100%;height:100%;
+    z-index:0;pointer-events:none;
+  }
+  nav{
+    position:fixed;top:0;left:0;right:0;
+    z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1rem 3rem;
+    background:rgba(5,10,20,0.8);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{
+    font-family:'Orbitron',monospace;
+    font-size:1.1rem;font-weight:700;
+    color:var(--neon);
+    letter-spacing:2px;
+  }
+  .nav-links{display:flex;gap:2rem;}
+  .nav-links a{
+    color:var(--muted);font-size:.85rem;
+    text-decoration:none;letter-spacing:1px;
+    transition:color .3s;text-transform:uppercase;
+  }
+  .nav-links a:hover{color:var(--neon);}
+  section{position:relative;z-index:10;}
+
+  /* HERO */
+  #hero{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;text-align:center;
+    padding:0 2rem;
+  }
+  .hero-badge{
+    font-size:.75rem;letter-spacing:3px;text-transform:uppercase;
+    color:var(--neon);border:1px solid var(--border);
+    padding:.4rem 1.2rem;border-radius:50px;margin-bottom:2rem;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,245,212,.3);}50%{box-shadow:0 0 0 8px rgba(0,245,212,0);}}
+  .hero-name{
+    font-family:'Orbitron',monospace;
+    font-size:clamp(2.5rem,7vw,5.5rem);
+    font-weight:900;line-height:1.05;
+    background:linear-gradient(135deg,#fff 0%,var(--neon) 50%,var(--neon2) 100%);
+    background-clip:text;
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    margin-bottom:1rem;
+  }
+  .hero-sub{
+    font-size:clamp(1rem,2.5vw,1.3rem);
+    color:var(--muted);max-width:600px;
+    line-height:1.7;margin-bottom:2.5rem;
+  }
+  .hero-sub span{color:var(--neon);}
+  .cta-row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+  .btn{
+    padding:.75rem 2rem;border-radius:8px;font-size:.9rem;
+    font-family:'Space Grotesk',sans-serif;font-weight:500;
+    cursor:pointer;text-decoration:none;transition:all .3s;letter-spacing:.5px;
+  }
+  .btn-primary{
+    background:var(--neon);color:#050a14;border:none;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,245,212,.4);}
+  .btn-outline{
+    background:transparent;color:var(--neon);
+    border:1px solid var(--neon);
+  }
+  .btn-outline:hover{background:rgba(0,245,212,.1);transform:translateY(-2px);}
+  .social-row{display:flex;gap:1rem;justify-content:center;margin-top:2rem;}
+  .social-btn{
+    display:flex;align-items:center;gap:.5rem;
+    padding:.6rem 1.4rem;border-radius:8px;
+    border:1px solid var(--border);
+    color:var(--muted);text-decoration:none;font-size:.85rem;
+    transition:all .3s;background:rgba(13,21,40,.5);
+  }
+  .social-btn:hover{border-color:var(--neon);color:var(--neon);transform:translateY(-2px);}
+  .social-icon{width:18px;height:18px;fill:currentColor;}
+
+  /* SECTIONS */
+  .section-wrap{max-width:1100px;margin:0 auto;padding:6rem 2rem;}
+  .section-label{
+    font-size:.75rem;letter-spacing:4px;text-transform:uppercase;
+    color:var(--neon);margin-bottom:.75rem;
+  }
+  .section-title{
+    font-family:'Orbitron',monospace;
+    font-size:clamp(1.8rem,4vw,2.5rem);font-weight:700;
+    margin-bottom:1rem;
+  }
+  .section-desc{color:var(--muted);max-width:560px;line-height:1.7;margin-bottom:3rem;}
+  .divider{
+    width:60px;height:3px;
+    background:linear-gradient(90deg,var(--neon),var(--neon2));
+    border-radius:2px;margin-bottom:3rem;
+  }
+
+  /* ABOUT */
+  #about{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+  @media(max-width:700px){.about-grid{grid-template-columns:1fr;}}
+  .avatar-wrap{
+    position:relative;display:flex;justify-content:center;
+  }
+  .avatar-hex{
+    width:220px;height:220px;
+    background:linear-gradient(135deg,var(--neon2),var(--neon));
+    clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',monospace;font-size:3rem;font-weight:900;
+    color:#050a14;animation:float 4s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+  .avatar-ring{
+    position:absolute;inset:-15px;
+    background:linear-gradient(135deg,var(--neon),transparent,var(--neon2));
+    clip-path:polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);
+    z-index:-1;opacity:.4;animation:spin 8s linear infinite;
+  }
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  .about-text h3{font-size:1.5rem;font-weight:600;margin-bottom:1rem;}
+  .about-text p{color:var(--muted);line-height:1.8;margin-bottom:1rem;}
+  .info-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem;}
+  .chip{
+    padding:.35rem .9rem;border-radius:50px;font-size:.78rem;
+    border:1px solid var(--border);color:var(--neon);
+    background:rgba(0,245,212,.05);
+  }
+
+  /* SKILLS */
+  #skills{background:var(--bg);}
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;}
+  .skill-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:1.75rem;
+    transition:all .3s;cursor:default;position:relative;overflow:hidden;
+  }
+  .skill-card::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at top left,rgba(0,245,212,.05),transparent 60%);
+    opacity:0;transition:opacity .3s;
+  }
+  .skill-card:hover{transform:translateY(-4px);border-color:rgba(0,245,212,.4);box-shadow:0 12px 40px rgba(0,245,212,.1);}
+  .skill-card:hover::before{opacity:1;}
+  .skill-icon{font-size:2rem;margin-bottom:1rem;}
+  .skill-name{font-weight:600;font-size:1rem;margin-bottom:.5rem;}
+  .skill-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem;}
+  .stag{
+    font-size:.72rem;padding:.25rem .7rem;border-radius:50px;
+    background:rgba(123,47,247,.15);color:#a67ef7;border:1px solid rgba(123,47,247,.2);
+  }
+  .skill-bar-wrap{margin-top:1rem;}
+  .skill-bar-label{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;}
+  .skill-bar{height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+  .skill-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--neon),var(--neon2));
+    width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+
+  /* EXPERIENCE */
+  #experience{background:var(--bg2);}
+  .timeline{position:relative;padding-left:2.5rem;}
+  .timeline::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;
+    width:2px;background:linear-gradient(180deg,var(--neon),var(--neon2));
+    border-radius:1px;
+  }
+  .timeline-item{position:relative;margin-bottom:3rem;}
+  .timeline-dot{
+    position:absolute;left:-2.95rem;top:.25rem;
+    width:14px;height:14px;border-radius:50%;
+    background:var(--neon);box-shadow:0 0 12px var(--neon);
+    border:2px solid var(--bg2);
+  }
+  .t-date{font-size:.78rem;letter-spacing:1px;color:var(--neon);margin-bottom:.5rem;}
+  .t-title{font-size:1.1rem;font-weight:600;margin-bottom:.25rem;}
+  .t-org{color:var(--muted);font-size:.9rem;margin-bottom:.75rem;}
+  .t-desc{color:var(--muted);line-height:1.7;font-size:.9rem;}
+
+  /* PROJECTS / PATENTS */
+  #projects{background:var(--bg);}
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;}
+  .proj-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:2rem;
+    transition:all .3s;position:relative;overflow:hidden;
+  }
+  .proj-card::after{
+    content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--neon),var(--neon2));
+    transform:scaleX(0);transition:transform .3s;transform-origin:left;
+  }
+  .proj-card:hover{transform:translateY(-4px);border-color:rgba(0,245,212,.3);}
+  .proj-card:hover::after{transform:scaleX(1);}
+  .proj-badge{
+    display:inline-block;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;
+    padding:.3rem .8rem;border-radius:50px;margin-bottom:1rem;
+    background:rgba(255,107,53,.1);color:#ff8c5a;border:1px solid rgba(255,107,53,.2);
+  }
+  .proj-title{font-size:1.05rem;font-weight:600;margin-bottom:.75rem;line-height:1.4;}
+  .proj-desc{color:var(--muted);font-size:.88rem;line-height:1.7;}
+  .proj-award{
+    display:flex;align-items:center;gap:.5rem;margin-top:1.25rem;
+    font-size:.82rem;color:#ffd166;
+  }
+
+  /* CERTIFICATIONS */
+  #certifications{background:var(--bg2);}
+  .certs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;}
+  .cert-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:1.5rem;display:flex;align-items:flex-start;gap:1rem;
+    transition:all .3s;
+  }
+  .cert-card:hover{border-color:rgba(0,245,212,.3);transform:translateY(-2px);}
+  .cert-icon{
+    width:44px;height:44px;border-radius:10px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--neon2),var(--neon));
+    display:flex;align-items:center;justify-content:center;font-size:1.25rem;
+  }
+  .cert-name{font-size:.9rem;font-weight:500;line-height:1.4;}
+  .cert-issuer{font-size:.78rem;color:var(--muted);margin-top:.25rem;}
+
+  /* CONNECT */
+  #connect{
+    background:var(--bg);
+    text-align:center;
+  }
+  .connect-wrap{max-width:600px;margin:0 auto;padding:6rem 2rem;}
+  .connect-wrap .section-title{margin-bottom:1rem;}
+  .connect-wrap p{color:var(--muted);margin-bottom:2.5rem;line-height:1.7;}
+  .connect-links{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;}
+  .connect-link{
+    display:flex;align-items:center;gap:.6rem;
+    padding:.8rem 1.8rem;border-radius:10px;
+    border:1px solid var(--border);color:var(--text);
+    text-decoration:none;font-size:.9rem;transition:all .3s;
+    background:var(--card);
+  }
+  .connect-link:hover{border-color:var(--neon);color:var(--neon);transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,245,212,.15);}
+
+  footer{
+    text-align:center;padding:2rem;
+    border-top:1px solid var(--border);
+    color:var(--muted);font-size:.82rem;
+  }
+
+  /* SCROLL ANIMATIONS */
+  .reveal{opacity:0;transform:translateY(30px);transition:all .8s cubic-bezier(.4,0,.2,1);}
+  .reveal.visible{opacity:1;transform:none;}
+  .reveal-delay-1{transition-delay:.1s;}
+  .reveal-delay-2{transition-delay:.2s;}
+  .reveal-delay-3{transition-delay:.3s;}
+</style>
+</head>
+<body>
+
+<canvas id="canvas3d"></canvas>
+
+<nav>
+  <div class="logo">CP</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#certifications">Certs</a>
+    <a href="#connect">Connect</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">⚡ ECE Student · Patent Published · Defense Aspirant</div>
+  <h1 class="hero-name">ChedaDeepu<br>Pavan</h1>
+  <p class="hero-sub">
+    Building the future with <span>IoT</span>, <span>Embedded Systems</span>,
+    and <span>Smart Automation</span>. ECE undergrad at NRCM with a passion
+    for VLSI and real-world engineering.
+  </p>
+  <div class="cta-row">
+    <a href="#projects" class="btn btn-primary">View Projects</a>
+    <a href="#connect" class="btn btn-outline">Get In Touch</a>
+  </div>
+  <div class="social-row">
+    <a href="https://github.com/PavanCh26" class="social-btn" target="_blank">
+      <svg class="social-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+      </svg>
+      GitHub
+    </a>
+    <a href="https://www.linkedin.com/in/chedadeepu-pavan-2606369p" class="social-btn" target="_blank">
+      <svg class="social-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+      </svg>
+      LinkedIn
+    </a>
+    <a href="mailto:chedadeepupavan@gmail.com" class="social-btn">
+      <svg class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+      </svg>
+      Email
+    </a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-wrap">
+    <div class="about-grid">
+      <div class="avatar-wrap reveal">
+        <div class="avatar-ring"></div>
+        <div class="avatar-hex">CP</div>
+      </div>
+      <div class="about-text reveal reveal-delay-1">
+        <div class="section-label">About Me</div>
+        <h2 class="section-title">Engineer &amp;<br>Innovator</h2>
+        <div class="divider"></div>
+        <p>I'm an Electronics &amp; Communications Engineering student at Narasimha Reddy Engineering College (Class of 2027), driven by a deep passion for IoT, Embedded Systems, and Smart Automation.</p>
+        <p>Beyond engineering, I'm a <strong>Defense Aspirant</strong> — combining technical expertise with a disciplined, mission-oriented mindset.</p>
+        <p>I've published a <strong>patent</strong>, won a <strong>national-level project expo</strong>, and completed a <strong>Microsoft Power BI internship</strong>. Always learning, always building.</p>
+        <div class="info-chips">
+          <span class="chip">📍 India</span>
+          <span class="chip">🎓 B.Tech ECE 2027</span>
+          <span class="chip">🔬 NRCM</span>
+          <span class="chip">🛡️ Defense Aspirant</span>
+          <span class="chip">💡 Patent Published</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-wrap">
+    <div class="section-label reveal">Technical Skills</div>
+    <h2 class="section-title reveal">What I Build With</h2>
+    <div class="divider reveal"></div>
+    <div class="skills-grid">
+      <!-- IoT -->
+      <div class="skill-card reveal">
+        <div class="skill-icon">📡</div>
+        <div class="skill-name">Internet of Things</div>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">Core expertise — designing and implementing smart connected systems with real-world hardware.</p>
+        <div class="skill-tags">
+          <span class="stag">ESP32</span>
+          <span class="stag">Sensors</span>
+          <span class="stag">BLE</span>
+          <span class="stag">MQTT</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Proficiency</span><span>90%</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" data-width="90"></div></div>
+        </div>
+      </div>
+      <!-- Embedded -->
+      <div class="skill-card reveal reveal-delay-1">
+        <div class="skill-icon">🔧</div>
+        <div class="skill-name">Embedded Systems</div>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">Low-level programming, microcontroller interfacing, and firmware development for smart devices.</p>
+        <div class="skill-tags">
+          <span class="stag">ESP32</span>
+          <span class="stag">Arduino</span>
+          <span class="stag">Firmware</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Proficiency</span><span>85%</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" data-width="85"></div></div>
+        </div>
+      </div>
+      <!-- C -->
+      <div class="skill-card reveal reveal-delay-2">
+        <div class="skill-icon">⚙️</div>
+        <div class="skill-name">C Programming</div>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">Strong command of C for systems-level programming, microcontroller code, and algorithm implementation.</p>
+        <div class="skill-tags">
+          <span class="stag">Systems</span>
+          <span class="stag">Algorithms</span>
+          <span class="stag">Embedded C</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Proficiency</span><span>85%</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" data-width="85"></div></div>
+        </div>
+      </div>
+      <!-- Python -->
+      <div class="skill-card reveal">
+        <div class="skill-icon">🐍</div>
+        <div class="skill-name">Python Programming</div>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">Scripting, automation, data processing, and interfacing with hardware and APIs.</p>
+        <div class="skill-tags">
+          <span class="stag">Scripting</span>
+          <span class="stag">Automation</span>
+          <span class="stag">Data</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Proficiency</span><span>78%</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" data-width="78"></div></div>
+        </div>
+      </div>
+      <!-- Power BI -->
+      <div class="skill-card reveal reveal-delay-1">
+        <div class="skill-icon">📊</div>
+        <div class="skill-name">Power BI</div>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">Interactive dashboards, business analytics, and data visualization — certified via Microsoft Elevate.</p>
+        <div class="skill-tags">
+          <span class="stag">Dashboards</span>
+          <span class="stag">Analytics</span>
+          <span class="stag">Reports</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Proficiency</span><span>75%</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" data-width="75"></div></div>
+        </div>
+      </div>
+      <!-- VLSI -->
+      <div class="skill-card reveal reveal-delay-2">
+        <div class="skill-icon">🔬</div>
+        <div class="skill-name">VLSI &amp; PCB Design</div>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem;">Foundational knowledge in chip design, digital circuits, and PCB layout — actively deepening expertise.</p>
+        <div class="skill-tags">
+          <span class="stag">VLSI</span>
+          <span class="stag">PCB Design</span>
+          <span class="stag">Java (basic)</span>
+        </div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-label"><span>Proficiency</span><span>55%</span></div>
+          <div class="skill-bar"><div class="skill-bar-fill" data-width="55"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-wrap">
+    <div class="section-label reveal">Experience</div>
+    <h2 class="section-title reveal">My Journey</h2>
+    <div class="divider reveal"></div>
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="t-date">Feb 2026 — Mar 2026</div>
+        <div class="t-title">Business Intelligence Specialist</div>
+        <div class="t-org">Microsoft Elevate — AICTE Initiative</div>
+        <div class="t-desc">
+          Completed a hands-on Power BI internship through Microsoft's national program. Built interactive dashboards and analytical reports, explored business data for decision-making insights, and presented findings through polished data visualizations.
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--neon2);box-shadow:0 0 12px var(--neon2);"></div>
+        <div class="t-date">2023 — Present</div>
+        <div class="t-title">B.Tech Electronics &amp; Communications Engineering</div>
+        <div class="t-org">Narasimha Reddy Engineering College, Hyderabad</div>
+        <div class="t-desc">
+          Pursuing B.Tech in ECE with focus on IoT, Embedded Systems, Smart Automation, and VLSI. Active participant in hackathons, project expos, and national-level competitions. Patent published. Expected graduation: 2027.
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--neon3);box-shadow:0 0 12px var(--neon3);"></div>
+        <div class="t-date">2021 — 2023</div>
+        <div class="t-title">MPC Intermediate (TSBIE)</div>
+        <div class="t-org">Sri Chaitanya College of Education</div>
+        <div class="t-desc">Completed intermediate education with Mathematics, Physics, and Chemistry — building the analytical foundation for engineering.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-wrap">
+    <div class="section-label reveal">Projects &amp; Patents</div>
+    <h2 class="section-title reveal">What I've Built</h2>
+    <div class="divider reveal"></div>
+    <div class="projects-grid">
+      <div class="proj-card reveal">
+        <div class="proj-badge">🏆 Patent Published</div>
+        <div class="proj-title">IoT-Based Smart Locking System Using ESP32 with Two-Level Authentication</div>
+        <div class="proj-desc">Designed and implemented a smart lock combining two-factor authentication using ESP32 and Bluetooth. The system uses layered security for access control, making it suitable for residential and institutional use.</div>
+        <div class="proj-award">
+          🥇 First Prize — IGNITE 2K26 National Level Project Expo
+        </div>
+        <div class="skill-tags" style="margin-top:1rem;">
+          <span class="stag">ESP32</span>
+          <span class="stag">IoT</span>
+          <span class="stag">BLE</span>
+          <span class="stag">2FA</span>
+          <span class="stag">Security</span>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-delay-1">
+        <div class="proj-badge">📊 Internship Project</div>
+        <div class="proj-title">Business Intelligence Dashboard with Power BI</div>
+        <div class="proj-desc">Developed interactive dashboards and data reports during the Microsoft Elevate Program. Analyzed business datasets to surface actionable insights and present them through clean, interactive visualizations.</div>
+        <div class="skill-tags" style="margin-top:1.5rem;">
+          <span class="stag">Power BI</span>
+          <span class="stag">Data Viz</span>
+          <span class="stag">Analytics</span>
+          <span class="stag">Microsoft</span>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-delay-2">
+        <div class="proj-badge">🔌 Smart Automation</div>
+        <div class="proj-title">Smart Home Automation Prototype</div>
+        <div class="proj-desc">Built a home automation system using ESP32 with Bluetooth communication to control home appliances wirelessly. Demonstrates real-time control with low-latency feedback via a mobile interface.</div>
+        <div class="skill-tags" style="margin-top:1.5rem;">
+          <span class="stag">ESP32</span>
+          <span class="stag">Bluetooth</span>
+          <span class="stag">Embedded</span>
+          <span class="stag">Automation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-wrap">
+    <div class="section-label reveal">Certifications &amp; Activities</div>
+    <h2 class="section-title reveal">Credentials</h2>
+    <div class="divider reveal"></div>
+    <div class="certs-grid">
+      <div class="cert-card reveal">
+        <div class="cert-icon">🔬</div>
+        <div>
+          <div class="cert-name">Next-Gen Chip Design: A VLSI Workshop for Future Engineers</div>
+          <div class="cert-issuer">VLSI Workshop Certification</div>
+        </div>
+      </div>
+      <div class="cert-card reveal reveal-delay-1">
+        <div class="cert-icon">🚀</div>
+        <div>
+          <div class="cert-name">Kalam's Aerospace Convention 2K25 — Volunteer</div>
+          <div class="cert-issuer">Aerospace &amp; Defence</div>
+        </div>
+      </div>
+      <div class="cert-card reveal reveal-delay-2">
+        <div class="cert-icon">🏆</div>
+        <div>
+          <div class="cert-name">IGNITE 2K26 National Level Project Expo — 1st Prize</div>
+          <div class="cert-issuer">National Innovation Competition</div>
+        </div>
+      </div>
+      <div class="cert-card reveal">
+        <div class="cert-icon">📊</div>
+        <div>
+          <div class="cert-name">Business Intelligence Specialist — Power BI</div>
+          <div class="cert-issuer">Microsoft Elevate (AICTE)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONNECT -->
+<section id="connect">
+  <div class="connect-wrap">
+    <div class="section-label" style="display:block;margin-bottom:.75rem;">Let's Connect</div>
+    <h2 class="section-title reveal">Get In Touch</h2>
+    <div class="divider" style="margin:1rem auto 1.5rem;"></div>
+    <p class="reveal">Whether it's a project collaboration, internship opportunity, or just a conversation about IoT and embedded systems — I'd love to connect!</p>
+    <div class="connect-links reveal">
+      <a href="mailto:chedadeepupavan@gmail.com" class="connect-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+        chedadeepupavan@gmail.com
+      </a>
+      <a href="https://github.com/PavanCh26" class="connect-link" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+        </svg>
+        github.com/PavanCh26
+      </a>
+      <a href="https://www.linkedin.com/in/chedadeepu-pavan-2606369p" class="connect-link" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+        LinkedIn Profile
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 ChedaDeepu Pavan · ECE Student · NRCM Hyderabad · Built with passion &amp; 3D vibes</p>
+</footer>
+
+<script>
+// THREE.JS 3D Background
+const canvas = document.getElementById('canvas3d');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 30;
+
+// Floating particles
+const geo = new THREE.BufferGeometry();
+const count = 1200;
+const pos = new Float32Array(count * 3);
+const col = new Float32Array(count * 3);
+for(let i=0; i<count; i++){
+  pos[i*3]   = (Math.random()-0.5)*100;
+  pos[i*3+1] = (Math.random()-0.5)*100;
+  pos[i*3+2] = (Math.random()-0.5)*60;
+  const r = Math.random();
+  if(r<0.33){col[i*3]=0;col[i*3+1]=0.96;col[i*3+2]=0.83;}      // teal
+  else if(r<0.66){col[i*3]=0.48;col[i*3+1]=0.18;col[i*3+2]=0.97;} // purple
+  else{col[i*3]=1;col[i*3+1]=0.42;col[i*3+2]=0.21;}              // orange
+}
+geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+geo.setAttribute('color',    new THREE.BufferAttribute(col,3));
+const mat = new THREE.PointsMaterial({size:.18, vertexColors:true, transparent:true, opacity:.7});
+const particles = new THREE.Points(geo, mat);
+scene.add(particles);
+
+// Floating cubes
+const cubes = [];
+const cubeGeos = [
+  new THREE.BoxGeometry(1,1,1),
+  new THREE.OctahedronGeometry(0.7),
+  new THREE.TetrahedronGeometry(0.8)
+];
+const cubeMats = [
+  new THREE.MeshBasicMaterial({color:0x00f5d4, wireframe:true, transparent:true, opacity:.25}),
+  new THREE.MeshBasicMaterial({color:0x7b2ff7, wireframe:true, transparent:true, opacity:.2}),
+  new THREE.MeshBasicMaterial({color:0xff6b35, wireframe:true, transparent:true, opacity:.2})
+];
+for(let i=0;i<18;i++){
+  const mesh = new THREE.Mesh(
+    cubeGeos[i%3],
+    cubeMats[i%3]
+  );
+  mesh.position.set((Math.random()-0.5)*70,(Math.random()-0.5)*70,(Math.random()-0.5)*30);
+  mesh.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+  mesh.userData = {
+    rx: (Math.random()-.5)*.005,
+    ry: (Math.random()-.5)*.008,
+    vy: (Math.random()-.5)*.02
+  };
+  scene.add(mesh);
+  cubes.push(mesh);
+}
+
+let mouseX=0, mouseY=0;
+document.addEventListener('mousemove', e=>{
+  mouseX = (e.clientX/window.innerWidth - 0.5)*2;
+  mouseY = (e.clientY/window.innerHeight - 0.5)*2;
+});
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+  particles.rotation.y += .0003;
+  particles.rotation.x += .0001;
+  camera.position.x += (mouseX*4 - camera.position.x)*.02;
+  camera.position.y += (-mouseY*4 - camera.position.y)*.02;
+  camera.lookAt(scene.position);
+  cubes.forEach(c=>{
+    c.rotation.x += c.userData.rx;
+    c.rotation.y += c.userData.ry;
+    c.position.y += c.userData.vy;
+    if(c.position.y > 40) c.position.y = -40;
+    if(c.position.y < -40) c.position.y = 40;
+  });
+  renderer.render(scene, camera);
+}
+animate();
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+}, {threshold:.12});
+reveals.forEach(el=>obs.observe(el));
+
+// Skill bar animation
+const bars = document.querySelectorAll('.skill-bar-fill');
+const barObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.width = e.target.dataset.width + '%';
+      barObs.unobserve(e.target);
+    }
+  });
+}, {threshold:.3});
+bars.forEach(b=>barObs.observe(b));
+</script>
+</body>
+</html>
